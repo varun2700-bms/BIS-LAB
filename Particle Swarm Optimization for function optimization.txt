@@ -1,0 +1,55 @@
+
+import random
+
+random.seed(42)
+
+def fitness(x):
+    return x ** 2
+
+particles = [2.0, 7.0, 4.0, 9.0]
+velocities = [0.0, 0.0, 0.0, 0.0]
+
+w = 0.5
+c1 = 1.5
+c2 = 1.5
+
+iterations = 20
+
+pbest = particles.copy()
+gbest = min(pbest, key=fitness)
+
+print("Initial Particles:")
+for i, p in enumerate(particles):
+    print(f"Particle {i+1}: Position = {p}")
+
+print("\nIteration Process:")
+
+for iteration in range(iterations):
+
+    for i in range(len(particles)):
+
+        r1 = random.random()
+        r2 = random.random()
+
+        velocities[i] = (
+            w * velocities[i]
+            + c1 * r1 * (pbest[i] - particles[i])
+            + c2 * r2 * (gbest - particles[i])
+        )
+
+        particles[i] += velocities[i]
+
+        if fitness(particles[i]) < fitness(pbest[i]):
+            pbest[i] = particles[i]
+
+    gbest = min(pbest, key=fitness)
+
+    print(
+        f"Iteration {iteration+1}: "
+        f"Global Best Position = {gbest:.6f}, "
+        f"Fitness = {fitness(gbest):.8f}"
+    )
+
+print("\nFinal Result:")
+print("Best Position:", round(gbest, 6))
+print("Minimum Fitness:", round(fitness(gbest), 8))

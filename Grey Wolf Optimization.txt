@@ -1,0 +1,71 @@
+
+import random
+
+random.seed(42)
+
+def fitness(x):
+    return x ** 2
+
+num_wolves = 10
+iterations = 6
+
+wolves = [
+    random.uniform(-10, 10)
+    for _ in range(num_wolves)
+]
+
+# Identify alpha, beta and delta
+def get_leaders(wolves):
+    sorted_wolves = sorted(wolves, key=fitness)
+    alpha = sorted_wolves[0]
+    beta = sorted_wolves[1]
+    delta = sorted_wolves[2]
+    return alpha, beta, delta
+
+alpha, beta, delta = get_leaders(wolves)
+
+print("Initial Population:")
+print("Number of wolves:", num_wolves)
+print("Alpha:", alpha)
+print("Beta:", beta)
+print("Delta:", delta)
+
+for iteration in range(iterations):
+
+    a = 2 - (2 * iteration / iterations)
+
+    new_wolves = []
+
+    for wolf in wolves:
+
+        positions = []
+
+        for leader in [alpha, beta, delta]:
+
+            r1 = random.random()
+            r2 = random.random()
+
+            A = 2 * a * r1 - a
+            C = 2 * r2
+
+            D = abs(C * leader - wolf)
+            X = leader - A * D
+
+            positions.append(X)
+
+        new_position = sum(positions) / 3
+        new_wolves.append(new_position)
+
+    wolves = new_wolves
+
+    alpha, beta, delta = get_leaders(wolves)
+
+    print(
+        f"Iteration {iteration+1}: "
+        f"Best Fitness = {fitness(alpha):.8f}"
+    )
+
+print("\nFinal Output:")
+print("Best Solution (Alpha):", round(alpha, 6))
+print("Best Fitness Value:", round(fitness(alpha), 8))
+print("Optimization Completed Successfully")

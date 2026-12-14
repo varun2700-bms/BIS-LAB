@@ -1,0 +1,70 @@
+
+import random
+
+random.seed(10)
+
+population = [
+    "00101",
+    "01010",
+    "10100",
+    "11100",
+    "11111"
+]
+
+def decode(chromosome):
+    return int(chromosome, 2)
+
+def fitness(chromosome):
+    x = decode(chromosome)
+    return x ** 2
+
+def selection(population):
+    return max(population, key=fitness)
+
+def crossover(p1, p2):
+    point = random.randint(1, len(p1) - 1)
+    c1 = p1[:point] + p2[point:]
+    c2 = p2[:point] + p1[point:]
+    return c1, c2
+
+def mutation(chromosome):
+    chromosome = list(chromosome)
+    index = random.randint(0, len(chromosome) - 1)
+    chromosome[index] = (
+        '1' if chromosome[index] == '0' else '0'
+    )
+    return ''.join(chromosome)
+
+print("Initial Population:")
+for chromosome in population:
+    print(chromosome, "Fitness =", fitness(chromosome))
+
+best = selection(population)
+
+for generation in range(10):
+    new_population = [best]
+
+    while len(new_population) < len(population):
+        p1 = selection(population)
+        p2 = random.choice(population)
+
+        c1, c2 = crossover(p1, p2)
+
+        if random.random() < 0.1:
+            c1 = mutation(c1)
+
+        if random.random() < 0.1:
+            c2 = mutation(c2)
+
+        new_population.extend([c1, c2])
+
+    population = new_population[:len(population)]
+    current_best = selection(population)
+
+    if fitness(current_best) > fitness(best):
+        best = current_best
+
+print("\nBest Solution:", best)
+print("Decimal Value:", decode(best))
+print("Maximum Fitness:", fitness(best))
+print("Optimization Completed")

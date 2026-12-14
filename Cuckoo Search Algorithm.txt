@@ -1,0 +1,62 @@
+
+import random
+import math
+
+random.seed(42)
+
+def fitness(x):
+    return x ** 2
+
+n = 5
+pa = 0.25
+alpha = 0.01
+iterations = 5
+
+nests = [5.0, 3.0, 2.0, 7.0, 1.0]
+
+best = min(nests, key=fitness)
+
+print("Initial Population:")
+for i, x in enumerate(nests):
+    print(
+        f"Nest {chr(65+i)}: X = {x}, "
+        f"Fitness = {fitness(x):.4f}"
+    )
+
+print("\nInitial Best Solution:", best)
+print("Initial Best Fitness:", fitness(best))
+
+for iteration in range(1, iterations + 1):
+
+    for i in range(n):
+
+        # Generate a new solution using a random step
+        step = random.gauss(0, 1)
+        new_solution = nests[i] + alpha * step
+
+        if fitness(new_solution) < fitness(nests[i]):
+            nests[i] = new_solution
+
+    # Abandon a fraction of the worst nests
+    number_abandoned = max(1, int(pa * n))
+
+    nests.sort(key=fitness)
+
+    for i in range(n - number_abandoned, n):
+        nests[i] = random.uniform(-1, 1)
+
+    current_best = min(nests, key=fitness)
+
+    if fitness(current_best) < fitness(best):
+        best = current_best
+
+    print(
+        f"Iteration {iteration}: "
+        f"Best Solution = {best:.6f}, "
+        f"Best Fitness = {fitness(best):.6f}"
+    )
+
+print("\nFinal Result:")
+print("Best Solution:", round(best, 6))
+print("Best Fitness:", round(fitness(best), 8))
+print("Optimization Completed")

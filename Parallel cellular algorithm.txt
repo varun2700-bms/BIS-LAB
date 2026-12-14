@@ -1,0 +1,68 @@
+
+import random
+
+random.seed(42)
+
+def fitness(x, y):
+    return x**2 + y**2
+
+num_cells = 25
+iterations = 100
+
+# Initialize 25 cells with random positions
+cells = [
+    [random.uniform(-10, 10), random.uniform(-10, 10)]
+    for _ in range(num_cells)
+]
+
+best_solution = None
+best_fitness = float('inf')
+
+for iteration in range(iterations):
+
+    new_cells = []
+
+    for i in range(num_cells):
+
+        current = cells[i]
+
+        # Select neighbouring cells
+        left = cells[(i - 1) % num_cells]
+        right = cells[(i + 1) % num_cells]
+
+        candidates = [current, left, right]
+
+        # Select the best neighbouring solution
+        neighbour = min(
+            candidates,
+            key=lambda p: fitness(p[0], p[1])
+        )
+
+        # Update cell position
+        x = neighbour[0] + random.uniform(-0.1, 0.1)
+        y = neighbour[1] + random.uniform(-0.1, 0.1)
+
+        x = max(-10, min(10, x))
+        y = max(-10, min(10, y))
+
+        new_cells.append([x, y])
+
+    cells = new_cells
+
+    for cell in cells:
+        value = fitness(cell[0], cell[1])
+
+        if value < best_fitness:
+            best_fitness = value
+            best_solution = cell.copy()
+
+print("Parallel Cellular Algorithm")
+print("Number of cells:", num_cells)
+print("Number of iterations:", iterations)
+
+print(
+    "Best Solution (x,y):",
+    best_solution
+)
+
+print("Minimum Fitness Value:", best_fitness)
